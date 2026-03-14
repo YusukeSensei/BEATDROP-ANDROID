@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#04020e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>BEAT DROP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════ SPLASH ══════════ -->
+  <div id="screen-splash" class="screen active">
+    <div class="splash-bg">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="orb orb3"></div>
+    </div>
+    <div class="splash-grid"></div>
+    <div class="splash-content">
+      <div class="splash-logo">
+        <span class="logo-beat">BEAT</span>
+        <span class="logo-drop">DROP</span>
+      </div>
+      <div class="splash-tagline">ONE TAP · INFINITE RHYTHM</div>
+      <div class="splash-loading">
+        <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
+        <div class="loading-text" id="loading-text">LOADING...</div>
+      </div>
+    </div>
+    <div class="splash-rings">
+      <div class="sring r1"></div>
+      <div class="sring r2"></div>
+      <div class="sring r3"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ MAIN MENU ══════════ -->
+  <div id="screen-menu" class="screen">
+    <div class="menu-bg">
+      <canvas id="menu-canvas"></canvas>
+    </div>
+    <div class="menu-top">
+      <div class="menu-logo">
+        <div class="menu-logo-beat">BEAT</div>
+        <div class="menu-logo-drop">DROP</div>
+      </div>
+      <div class="menu-subtitle">RHYTHM · TIMING · PRECISION</div>
+    </div>
+    <div class="menu-buttons">
+      <button class="mbtn mbtn-primary" id="btn-play" onclick="UI.goSongSelect()">
+        <span class="mbtn-icon">▶</span>
+        <span class="mbtn-label">PLAY</span>
+      </button>
+      <button class="mbtn mbtn-secondary" onclick="UI.goSongSelect()">
+        <span class="mbtn-icon">♪</span>
+        <span class="mbtn-label">SONG SELECT</span>
+      </button>
+      <button class="mbtn mbtn-ghost" onclick="UI.startTutorial()">
+        <span class="mbtn-icon">?</span>
+        <span class="mbtn-label">HOW TO PLAY</span>
+      </button>
+    </div>
+    <div class="menu-footer">
+      <span>v1.0</span><span>·</span><span>BEAT DROP</span><span>·</span><span>URP 2D</span>
+    </div>
+  </div>
+
+  <!-- ══════════ SONG SELECT ══════════ -->
+  <div id="screen-songselect" class="screen">
+    <div class="ss-header">
+      <button class="back-btn" onclick="UI.goMenu()">‹</button>
+      <div class="ss-header-title">SELECT SONG</div>
+      <div class="ss-header-count" id="ss-count">1 / 4</div>
+    </div>
+
+    <div class="ss-cards-wrap">
+      <div class="ss-cards" id="ss-cards">
+        <!-- Cards injected by JS -->
+      </div>
+    </div>
+
+    <div class="ss-nav">
+      <button class="ss-arrow" id="ss-prev" onclick="SS.prev()">‹</button>
+      <div class="ss-indicators" id="ss-dots"></div>
+      <button class="ss-arrow" id="ss-next" onclick="SS.next()">›</button>
+    </div>
+
+    <div class="ss-diff-wrap">
+      <div class="ss-diff-label">DIFFICULTY</div>
+      <div class="ss-diff-btns">
+        <button class="diff-btn" id="diff-easy"   onclick="SS.setDiff(0)">EASY</button>
+        <button class="diff-btn" id="diff-normal" onclick="SS.setDiff(1)">NORMAL</button>
+        <button class="diff-btn" id="diff-hard"   onclick="SS.setDiff(2)">HARD</button>
+      </div>
+    </div>
+
+    <div class="ss-start-wrap">
+      <button class="ss-start-btn" id="ss-start" onclick="SS.startSelected()">
+        <span>► START</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ GAMEPLAY ══════════ -->
+  <div id="screen-game" class="screen">
+    <!-- Canvas fills full screen -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD layer -->
+    <div class="hud" id="hud">
+      <div class="hud-left">
+        <div class="hud-label">SCORE</div>
+        <div class="hud-score" id="hud-score">000000</div>
+      </div>
+      <div class="hud-center">
+        <button class="pause-btn" id="pause-btn" onclick="Game.togglePause()">⏸</button>
+      </div>
+      <div class="hud-right">
+        <div class="hud-label">COMBO</div>
+        <div class="hud-combo" id="hud-combo"></div>
+      </div>
+    </div>
+
+    <!-- Performance meter -->
+    <div class="meter-wrap" id="meter-wrap">
+      <div class="meter-track">
+        <div class="meter-fill" id="meter-fill"></div>
+        <div class="meter-danger-zone"></div>
+      </div>
+      <div class="meter-label">PERFORMANCE</div>
+    </div>
+
+    <!-- Judgement popup -->
+    <div class="judge-popup" id="judge-popup"></div>
+
+    <!-- Accuracy feedback label -->
+    <div class="acc-label" id="acc-label"></div>
+
+    <!-- Flash overlay -->
+    <div class="flash-overlay" id="flash-overlay"></div>
+
+    <!-- Countdown overlay -->
+    <div class="countdown-wrap" id="countdown-wrap">
+      <div class="countdown-num" id="countdown-num"></div>
+    </div>
+
+    <!-- Tutorial overlay -->
+    <div class="tutorial-wrap" id="tutorial-wrap">
+      <div class="tutorial-box">
+        <div class="tut-wave">👆</div>
+        <div class="tut-title">HOW TO PLAY</div>
+        <div class="tut-body">
+          Notes fall down the lane.<br>
+          <strong>Tap anywhere</strong> when a note<br>
+          reaches the glowing hit line.
+        </div>
+        <div class="tut-timing">
+          <div class="tut-timing-row"><span class="tj perfect">PERFECT</span><span>± 50 ms</span><span class="ts">+100</span></div>
+          <div class="tut-timing-row"><span class="tj good">GOOD</span><span>± 120 ms</span><span class="ts">+50</span></div>
+          <div class="tut-timing-row"><span class="tj miss">MISS</span><span>outside</span><span class="ts">+0</span></div>
+        </div>
+        <button class="tut-start-btn" onclick="Game.dismissTutorial()">TAP TO BEGIN</button>
+      </div>
+    </div>
+
+    <!-- Pause overlay -->
+    <div class="pause-overlay" id="pause-overlay">
+      <div class="pause-box">
+        <div class="pause-title">PAUSED</div>
+        <button class="p-btn p-primary" onclick="Game.togglePause()">▶ RESUME</button>
+        <button class="p-btn p-secondary" onclick="Game.retry()">↺ RETRY</button>
+        <button class="p-btn p-ghost" onclick="Game.quit()">✕ QUIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ GAME OVER ══════════ -->
+  <div id="screen-gameover" class="screen">
+    <div class="go-bg">
+      <div class="go-orb"></div>
+    </div>
+    <div class="go-content">
+      <div class="go-title">GAME<br>OVER</div>
+      <div class="go-sub">THE METER RAN DRY</div>
+      <div class="go-score-wrap">
+        <div class="go-score-label">FINAL SCORE</div>
+        <div class="go-score" id="go-score">000000</div>
+      </div>
+      <div class="go-btns">
+        <button class="go-btn go-primary" onclick="Game.retry()">↺ TRY AGAIN</button>
+        <button class="go-btn go-secondary" onclick="UI.goSongSelect()">♪ SONG SELECT</button>
+        <button class="go-btn go-ghost" onclick="UI.goMenu()">⌂ MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ RESULTS ══════════ -->
+  <div id="screen-results" class="screen">
+    <div class="res-bg">
+      <div class="res-orb1"></div>
+      <div class="res-orb2"></div>
+    </div>
+    <div class="res-scroll">
+      <div class="res-header">
+        <div class="res-clear-label">SONG CLEAR</div>
+        <div class="res-song-name" id="res-song-name">—</div>
+        <div class="res-diff-badge" id="res-diff-badge">NORMAL</div>
+      </div>
+
+      <div class="res-rank-wrap">
+        <div class="res-rank" id="res-rank">S</div>
+      </div>
+
+      <div class="res-stats">
+        <div class="res-stat-card">
+          <div class="rsc-val" id="res-score">000000</div>
+          <div class="rsc-lbl">SCORE</div>
+        </div>
+        <div class="res-stat-card">
+          <div class="rsc-val" id="res-acc">100.0%</div>
+          <div class="rsc-lbl">ACCURACY</div>
+        </div>
+        <div class="res-stat-card">
+          <div class="rsc-val" id="res-combo">0</div>
+          <div class="rsc-lbl">MAX COMBO</div>
+        </div>
+        <div class="res-stat-card">
+          <div class="rsc-val" id="res-notes">0</div>
+          <div class="rsc-lbl">NOTES HIT</div>
+        </div>
+      </div>
+
+      <div class="res-breakdown">
+        <div class="res-brow perfect-row">
+          <span class="rbr-label">PERFECT</span>
+          <div class="rbr-bar-wrap"><div class="rbr-bar" id="bar-perfect"></div></div>
+          <span class="rbr-count" id="cnt-perfect">0</span>
+        </div>
+        <div class="res-brow good-row">
+          <span class="rbr-label">GOOD</span>
+          <div class="rbr-bar-wrap"><div class="rbr-bar" id="bar-good"></div></div>
+          <span class="rbr-count" id="cnt-good">0</span>
+        </div>
+        <div class="res-brow miss-row">
+          <span class="rbr-label">MISS</span>
+          <div class="rbr-bar-wrap"><div class="rbr-bar" id="bar-miss"></div></div>
+          <span class="rbr-count" id="cnt-miss">0</span>
+        </div>
+      </div>
+
+      <div class="res-unlock" id="res-unlock" style="display:none;">
+        <div class="unlock-icon">🔓</div>
+        <div class="unlock-text" id="unlock-text">NEW SONG UNLOCKED!</div>
+      </div>
+
+      <div class="res-btns">
+        <button class="res-btn res-primary" onclick="Game.retry()">↺ RETRY</button>
+        <button class="res-btn res-secondary" onclick="UI.goSongSelect()">♪ SONG SELECT</button>
+        <button class="res-btn res-ghost" onclick="UI.goMenu()">⌂ MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
